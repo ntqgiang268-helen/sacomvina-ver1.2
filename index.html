@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacomvina – Quản lý Vận hành</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { DEFAULT: '#0f1f3d', light: '#1a2f5a', hover: '#162548', active: '#1e3a72' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    body { font-size: 16px; background: #f3f4f6; margin: 0; }
+    ::-webkit-scrollbar { width: 6px; } 
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+    .sidebar-item { transition: background 0.15s ease; }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-item.active { background: #1e3a72; border-left: 4px solid #3b82f6; }
+    .btn-massive { min-height: 64px; font-size: 1.2rem; font-weight: 700; border-radius: 12px; cursor: pointer; border: none; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 32px; }
+    .btn-massive:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .btn-massive:active { transform: translateY(0); }
+    .btn-blue { background: #2563eb; color: white; }
+    .btn-green { background: #16a34a; color: white; }
+    .btn-red { background: #dc2626; color: white; }
+    .btn-orange { background: #ea580c; color: white; }
+    .form-label { font-size: 0.95rem; font-weight: 600; color: #374151; margin-bottom: 6px; display: block; }
+    .form-input { width: 100%; height: 52px; font-size: 1rem; padding: 0 16px; border: 2px solid #d1d5db; border-radius: 10px; background: white; color: #111827; outline: none; transition: border-color 0.15s; }
+    .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .form-select { width: 100%; height: 52px; font-size: 1rem; padding: 0 16px; border: 2px solid #d1d5db; border-radius: 10px; background: white; color: #111827; outline: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 44px; cursor: pointer; }
+    .form-select:focus { border-color: #2563eb; }
+    .card { background: white; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .badge-green { background: #dcfce7; color: #166534; font-weight: 700; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .badge-red { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .badge-yellow { background: #fef9c3; color: #854d0e; font-weight: 700; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .badge-blue { background: #dbeafe; color: #1e40af; font-weight: 700; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .table-header { background: #f9fafb; font-size: 0.85rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+    .table-row { border-top: 1px solid #f3f4f6; font-size: 0.95rem; }
+    .table-row:hover { background: #f9fafb; }
+    .quota-bar-wrap { background: #e5e7eb; border-radius: 999px; height: 22px; overflow: hidden; }
+    .quota-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+    .quota-bar-label { font-size: 0.8rem; font-weight: 700; color: white; }
+    .radio-btn { cursor: pointer; border: 2px solid #d1d5db; border-radius: 10px; padding: 14px 24px; font-size: 1rem; font-weight: 700; text-align: center; transition: all 0.15s; background: white; color: #374151; }
+    .radio-btn.selected-nang { background: #2563eb; border-color: #2563eb; color: white; }
+    .radio-btn.selected-ha { background: #dc2626; border-color: #dc2626; color: white; }
+    .timer-running { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    .alert-banner { border-radius: 12px; padding: 16px 20px; font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 12px; }
+    .alert-green { background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+    .alert-red { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+    .alert-yellow { background: #fef9c3; color: #854d0e; border: 2px solid #fde68a; }
+    .checkbox-big { width: 24px; height: 24px; cursor: pointer; accent-color: #2563eb; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ═══════════════════════════════════════
+// MOCK DATA
+// ═══════════════════════════════════════
+const COMPANIES = [
+  { id: 1, name: "Công ty TNHH Vận tải Phú Quý", quota: 10, current: 4, status: "active", expiry: "2026-06-30" },
+  { id: 2, name: "Tổng Công ty Cảng Sài Gòn", quota: 20, current: 18, status: "active", expiry: "2026-04-15" },
+  { id: 3, name: "Công ty CP Logistics Miền Nam", quota: 8, current: 8, status: "full", expiry: "2026-12-31" },
+  { id: 4, name: "DNTN Vận tải Tiến Phát", quota: 5, current: 2, status: "active", expiry: "2025-12-01" },
+  { id: 5, name: "Công ty TNHH SX Nhựa Bình Minh", quota: 15, current: 7, status: "active", expiry: "2027-01-20" },
+];
+
+const MAINTENANCE_HISTORY = [
+  { id: "WO-001", plate: "51G-123.45", job: "Bảo dưỡng định kỳ", material: "Dầu nhớt 5W-30", matId: "VT-2024-0891", time: "08:32", status: "done" },
+  { id: "WO-002", plate: "60B-678.90", job: "Sửa chữa sự cố", material: "Lốp xe trái trước", matId: "VT-2024-0892", time: "09:14", status: "done" },
+  { id: "WO-003", plate: "72C-456.78", job: "Bảo dưỡng định kỳ", material: "Lọc gió+Lọc dầu", matId: "VT-2024-0893", time: "10:45", status: "in_progress" },
+];
+
+const LIFT_ORDERS_INIT = [
+  { id: "LN-001", company: "Công ty TNHH Vận tải Phú Quý", task: "NÂNG", weight: 12.5, withLabor: true, startTime: "07:45", endTime: null, status: "running" },
+  { id: "LN-002", company: "Tổng Công ty Cảng Sài Gòn", task: "HẠ", weight: 8.0, withLabor: false, startTime: "08:20", endTime: "09:05", status: "done" },
+];
+
+// ═══════════════════════════════════════
+// HELPER
+// ═══════════════════════════════════════
+function now() { return new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
+function today() { return new Date().toLocaleDateString('vi-VN', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+
+// ═══════════════════════════════════════
+// TAB 1: BẢO DƯỠNG & XUẤT VẬT TƯ
+// ═══════════════════════════════════════
+function MaintenanceTab() {
+  const [plate, setPlate] = useState('');
+  const [jobType, setJobType] = useState('');
+  const [material, setMaterial] = useState('');
+  const [matId, setMatId] = useState('');
+  const [history, setHistory] = useState(MAINTENANCE_HISTORY);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg, type='green') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleSubmit = () => {
+    if (!plate || !jobType || !material || !matId) {
+      showToast('⚠️ Vui lòng điền đầy đủ thông tin!', 'red');
+      return;
+    }
+    const newOrder = {
+      id: `WO-${String(history.length + 1).padStart(3, '0')}`,
+      plate, job: jobType, material, matId,
+      time: now().substring(0, 5),
+      status: 'in_progress'
+    };
+    setHistory([newOrder, ...history]);
+    showToast(`✅ Đã tạo lệnh ${newOrder.id} & xuất kho thành công!`, 'green');
+    setPlate(''); setJobType(''); setMaterial(''); setMatId('');
+  };
+
+  return (
+    <div className="flex gap-6 h-full">
+      {/* LEFT: FORM */}
+      <div className="flex-none w-[420px] flex flex-col gap-4">
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-xl">🔧</div>
+            <div>
+              <h2 className="text-xl font-800 text-gray-900 font-extrabold">Tạo Lệnh Công Việc</h2>
+              <p className="text-sm text-gray-500">{today()}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div>
+              <label className="form-label">🚗 Biển số xe</label>
+              <input className="form-input" placeholder="VD: 51G-123.45" value={plate} onChange={e => setPlate(e.target.value.toUpperCase())} style={{fontSize:'1.1rem', fontWeight:600, letterSpacing:'0.05em'}} />
+            </div>
+
+            <div>
+              <label className="form-label">📋 Loại công việc</label>
+              <select className="form-select" value={jobType} onChange={e => setJobType(e.target.value)}>
+                <option value="">-- Chọn loại công việc --</option>
+                <option value="Bảo dưỡng định kỳ">🔄 Bảo dưỡng định kỳ</option>
+                <option value="Sửa chữa sự cố">🛠️ Sửa chữa sự cố</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="form-label">📦 Vật tư sử dụng</label>
+              <input className="form-input" placeholder="VD: Dầu nhớt, Lốp xe, Lọc gió..." value={material} onChange={e => setMaterial(e.target.value)} />
+            </div>
+
+            <div>
+              <label className="form-label flex items-center gap-2">
+                🆔 Mã định danh vật tư
+                <span className="text-xs bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded-full">Quan trọng</span>
+              </label>
+              <input className="form-input" placeholder="VD: VT-2024-0894" value={matId} onChange={e => setMatId(e.target.value.toUpperCase())} style={{fontFamily:'monospace', fontSize:'1rem', letterSpacing:'0.1em'}} />
+              <p className="text-xs text-gray-500 mt-1">Mã này dùng để tracking vật tư đã xuất kho.</p>
+            </div>
+
+            <button className="btn-massive btn-blue w-full mt-2" onClick={handleSubmit}>
+              📋 TẠO LỆNH & XUẤT KHO
+            </button>
+          </div>
+        </div>
+
+        {toast && (
+          <div className={`alert-banner ${toast.type === 'green' ? 'alert-green' : 'alert-red'}`}>
+            {toast.msg}
+          </div>
+        )}
+      </div>
+
+      {/* RIGHT: HISTORY TABLE */}
+      <div className="flex-1 flex flex-col">
+        <div className="card flex-1 overflow-hidden flex flex-col">
+          <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+            <h2 className="text-xl font-extrabold text-gray-900">📋 Lịch sử sửa chữa hôm nay</h2>
+            <span className="text-sm font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{history.length} lệnh</span>
+          </div>
+          <div className="overflow-auto flex-1">
+            <table className="w-full">
+              <thead>
+                <tr className="table-header">
+                  <th className="px-4 py-3 text-left">Mã Lệnh</th>
+                  <th className="px-4 py-3 text-left">Biển số</th>
+                  <th className="px-4 py-3 text-left">Loại CV</th>
+                  <th className="px-4 py-3 text-left">Vật tư</th>
+                  <th className="px-4 py-3 text-left">Mã VT</th>
+                  <th className="px-4 py-3 text-left">Giờ</th>
+                  <th className="px-4 py-3 text-left">T.Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map(row => (
+                  <tr key={row.id} className="table-row">
+                    <td className="px-4 py-3 font-bold text-blue-700">{row.id}</td>
+                    <td className="px-4 py-3 font-bold" style={{fontFamily:'monospace'}}>{row.plate}</td>
+                    <td className="px-4 py-3 text-sm">{row.job}</td>
+                    <td className="px-4 py-3 text-sm">{row.material}</td>
+                    <td className="px-4 py-3 text-sm font-mono text-purple-700">{row.matId}</td>
+                    <td className="px-4 py-3 text-sm text-gray-500">{row.time}</td>
+                    <td className="px-4 py-3">
+                      {row.status === 'done'
+                        ? <span className="badge-green">✅ Xong</span>
+                        : <span className="badge-yellow">⏳ Đang làm</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════
+// TAB 2: KIỂM SOÁT CỔNG (QUOTA)
+// ═══════════════════════════════════════
+function GateTab() {
+  const [companies, setCompanies] = useState(COMPANIES);
+  const [selectedId, setSelectedId] = useState('');
+  const [toast, setToast] = useState(null);
+  const [log, setLog] = useState([
+    { time: '07:30', company: 'Công ty TNHH Vận tải Phú Quý', action: 'VÀO', operator: 'BV Tuấn' },
+    { time: '08:15', company: 'Tổng Công ty Cảng Sài Gòn', action: 'VÀO', operator: 'BV Tuấn' },
+    { time: '09:00', company: 'Tổng Công ty Cảng Sài Gòn', action: 'RA', operator: 'BV Hải' },
+  ]);
+
+  const selected = companies.find(c => c.id === Number(selectedId));
+
+  const showToast = (msg, type) => { setToast({msg, type}); setTimeout(() => setToast(null), 3000); };
+
+  const getContractAlert = (c) => {
+    if (!c) return null;
+    const exp = new Date(c.expiry);
+    const now2 = new Date();
+    const diff = Math.ceil((exp - now2) / (1000 * 60 * 60 * 24));
+    if (diff < 0) return { type: 'red', msg: '🚫 HỢP ĐỒNG ĐÃ HẾT HẠN' };
+    if (diff <= 30) return { type: 'yellow', msg: `⚠️ Hợp đồng sắp hết hạn (còn ${diff} ngày)` };
+    return { type: 'green', msg: `✅ Hợp đồng còn hiệu lực đến ${new Date(c.expiry).toLocaleDateString('vi-VN')}` };
+  };
+
+  const handleVao = () => {
+    if (!selected) return;
+    if (selected.current >= selected.quota) {
+      showToast('🚫 ĐÃ ĐẦY HẠN MỨC! Không thể cho thêm xe vào.', 'red');
+      return;
+    }
+    const contractOk = getContractAlert(selected);
+    if (contractOk?.type === 'red') { showToast('🚫 Hợp đồng hết hạn, không thể cho vào!', 'red'); return; }
+    setCompanies(companies.map(c => c.id === selected.id ? {...c, current: c.current + 1, status: c.current + 1 >= c.quota ? 'full' : 'active'} : c));
+    const entry = { time: now().substring(0,5), company: selected.name, action: 'VÀO', operator: 'BV Ca' };
+    setLog([entry, ...log]);
+    showToast(`✅ Đã cho xe VÀO – ${selected.name}`, 'green');
+  };
+
+  const handleRa = () => {
+    if (!selected) return;
+    if (selected.current <= 0) {
+      showToast('⚠️ Không có xe nào trong bãi!', 'red');
+      return;
+    }
+    setCompanies(companies.map(c => c.id === selected.id ? {...c, current: Math.max(0, c.current - 1), status: 'active'} : c));
+    const entry = { time: now().substring(0,5), company: selected.name, action: 'RA', operator: 'BV Ca' };
+    setLog([entry, ...log]);
+    showToast(`✅ Đã cho xe RA – ${selected.name}`, 'green');
+  };
+
+  const pct = selected ? Math.round((selected.current / selected.quota) * 100) : 0;
+  const barColor = pct >= 100 ? '#dc2626' : pct >= 80 ? '#ea580c' : '#16a34a';
+  const contractAlert = getContractAlert(selected);
+
+  return (
+    <div className="flex gap-6 h-full">
+      {/* LEFT: CONTROL PANEL */}
+      <div className="flex-none w-[480px] flex flex-col gap-4">
+        <div className="card p-6 flex flex-col gap-5">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-xl">🏢</div>
+            <h2 className="text-xl font-extrabold text-gray-900">Kiểm Soát Cổng – Quota</h2>
+          </div>
+
+          {/* Company selector */}
+          <div>
+            <label className="form-label">🏢 Chọn Tên Công ty / Đơn vị đối tác</label>
+            <select className="form-select" style={{height:'60px', fontSize:'1.05rem', fontWeight:600}} value={selectedId} onChange={e => setSelectedId(e.target.value)}>
+              <option value="">-- Chọn đơn vị --</option>
+              {companies.map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {selected && (
+            <>
+              {/* Contract status */}
+              {contractAlert && (
+                <div className={`alert-banner alert-${contractAlert.type}`}>
+                  {contractAlert.msg}
+                </div>
+              )}
+
+              {/* Quota display */}
+              <div className="bg-gray-50 rounded-2xl p-5 border-2 border-gray-200">
+                <div className="flex justify-between items-end mb-3">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Hạn mức xe trong bãi</p>
+                    <p className="text-5xl font-black text-gray-900 mt-1">
+                      <span style={{color: barColor}}>{selected.current}</span>
+                      <span className="text-2xl text-gray-400 font-bold"> / {selected.quota} xe</span>
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-lg font-black" style={{color: barColor}}>{pct}%</p>
+                    <p className="text-xs text-gray-400">Lấp đầy</p>
+                  </div>
+                </div>
+                <div className="quota-bar-wrap">
+                  <div className="quota-bar-fill" style={{width:`${Math.min(pct,100)}%`, background: barColor}}>
+                    {pct > 20 && <span className="quota-bar-label">{pct}%</span>}
+                  </div>
+                </div>
+                <div className="flex justify-between mt-2 text-xs text-gray-500">
+                  <span>0 xe</span>
+                  <span className={`font-bold ${pct >= 100 ? 'text-red-600' : pct >= 80 ? 'text-orange-600' : 'text-green-600'}`}>
+                    {pct >= 100 ? '🔴 ĐẦY – Không cho vào thêm' : pct >= 80 ? '🟡 Sắp đầy' : '🟢 Còn chỗ'}
+                  </span>
+                  <span>{selected.quota} xe</span>
+                </div>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex gap-4">
+                <button className="btn-massive btn-green flex-1" onClick={handleVao}
+                  disabled={pct >= 100 || contractAlert?.type === 'red'}
+                  style={{ opacity: (pct >= 100 || contractAlert?.type === 'red') ? 0.4 : 1, cursor: (pct >= 100 || contractAlert?.type === 'red') ? 'not-allowed' : 'pointer' }}>
+                  🟩 CHO XE VÀO (+1)
+                </button>
+                <button className="btn-massive btn-red flex-1" onClick={handleRa}
+                  disabled={selected.current <= 0}
+                  style={{ opacity: selected.current <= 0 ? 0.4 : 1, cursor: selected.current <= 0 ? 'not-allowed' : 'pointer' }}>
+                  🟥 CHO XE RA (-1)
+                </button>
+              </div>
+            </>
+          )}
+
+          {!selected && (
+            <div className="flex flex-col items-center justify-center py-10 text-gray-400">
+              <div className="text-6xl mb-4">🏢</div>
+              <p className="text-lg font-semibold">Chọn một đơn vị để bắt đầu</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* RIGHT: LOG + Companies Overview */}
+      <div className="flex-1 flex flex-col gap-4">
+        {/* Companies overview */}
+        <div className="card p-5">
+          <h3 className="text-lg font-extrabold text-gray-900 mb-4">📊 Tổng quan Quota tất cả Đơn vị</h3>
+          <div className="flex flex-col gap-3">
+            {companies.map(c => {
+              const p = Math.round((c.current / c.quota) * 100);
+              const bc = p >= 100 ? '#dc2626' : p >= 80 ? '#ea580c' : '#16a34a';
+              return (
+                <div key={c.id} className="flex items-center gap-4 cursor-pointer hover:bg-gray-50 p-2 rounded-lg" onClick={() => setSelectedId(String(c.id))}>
+                  <div className="flex-none w-48 text-sm font-semibold text-gray-700 truncate">{c.name.replace('Công ty ', '').replace('Tổng Công ty ', '')}</div>
+                  <div className="flex-1">
+                    <div className="quota-bar-wrap" style={{height:'14px'}}>
+                      <div className="quota-bar-fill" style={{width:`${Math.min(p,100)}%`, background: bc}}></div>
+                    </div>
+                  </div>
+                  <div className="flex-none text-sm font-bold" style={{color: bc, minWidth:70, textAlign:'right'}}>{c.current}/{c.quota} xe</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Log */}
+        <div className="card flex-1 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-gray-100">
+            <h3 className="text-lg font-extrabold text-gray-900">📋 Nhật ký Check-in / Check-out hôm nay</h3>
+          </div>
+          <div className="overflow-auto flex-1">
+            <table className="w-full">
+              <thead>
+                <tr className="table-header">
+                  <th className="px-4 py-3 text-left">Giờ</th>
+                  <th className="px-4 py-3 text-left">Đơn vị</th>
+                  <th className="px-4 py-3 text-left">Hành động</th>
+                  <th className="px-4 py-3 text-left">Bảo vệ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {log.map((row, i) => (
+                  <tr key={i} className="table-row">
+                    <td className="px-4 py-3 font-mono font-bold text-gray-700">{row.time}</td>
+                    <td className="px-4 py-3 text-sm text-gray-800">{row.company}</td>
+                    <td className="px-4 py-3">
+                      {row.action === 'VÀO'
+                        ? <span className="badge-green">🟢 VÀO</span>
+                        : <span className="badge-red">🔴 RA</span>}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-500">{row.operator}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Toast */}
+      {toast && (
+        <div style={{position:'fixed', bottom:32, right:32, zIndex:999}}>
+          <div className={`alert-banner alert-${toast.type}`} style={{minWidth:320, boxShadow:'0 8px 30px rgba(0,0,0,0.15)'}}>
+            {toast.msg}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════
+// TAB 3: LỆNH NÂNG HẠ HÀNG
+// ═══════════════════════════════════════
+function LiftTab() {
+  const [orders, setOrders] = useState(LIFT_ORDERS_INIT);
+  const [company, setCompany] = useState('');
+  const [task, setTask] = useState('');
+  const [weight, setWeight] = useState('');
+  const [withLabor, setWithLabor] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [currentTime, setCurrentTime] = useState(now());
+
+  useEffect(() => {
+    const t = setInterval(() => setCurrentTime(now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const showToast = (msg, type='green') => { setToast({msg,type}); setTimeout(()=>setToast(null), 3000); };
+
+  const handleStart = () => {
+    if (!company || !task || !weight) {
+      showToast('⚠️ Vui lòng điền đầy đủ thông tin!', 'red');
+      return;
+    }
+    const newOrder = {
+      id: `LN-${String(orders.length + 1).padStart(3,'0')}`,
+      company, task, weight: parseFloat(weight), withLabor,
+      startTime: now().substring(0,5), endTime: null, status: 'running'
+    };
+    setOrders([newOrder, ...orders]);
+    showToast(`▶️ Đã bắt đầu lệnh ${newOrder.id}!`, 'green');
+    setCompany(''); setTask(''); setWeight(''); setWithLabor(false);
+  };
+
+  const handleComplete = (id) => {
+    setOrders(orders.map(o => o.id === id ? {...o, endTime: now().substring(0,5), status:'done'} : o));
+    showToast(`⏹️ Đã hoàn thành lệnh ${id}!`, 'green');
+  };
+
+  const runningOrders = orders.filter(o => o.status === 'running');
+
+  return (
+    <div className="flex gap-6 h-full">
+      {/* LEFT: FORM */}
+      <div className="flex-none w-[420px] flex flex-col gap-4">
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center text-xl">🏗️</div>
+            <div>
+              <h2 className="text-xl font-extrabold text-gray-900">Tạo Lệnh Nâng Hạ</h2>
+              <p className="text-sm text-gray-500 font-mono font-semibold text-blue-600">{currentTime}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div>
+              <label className="form-label">🏢 Tên Đơn vị / Công ty</label>
+              <select className="form-select" value={company} onChange={e => setCompany(e.target.value)}>
+                <option value="">-- Chọn đơn vị --</option>
+                {COMPANIES.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label className="form-label">⚙️ Tác vụ</label>
+              <div className="flex gap-3">
+                <div className={`radio-btn flex-1 ${task === 'NÂNG' ? 'selected-nang' : ''}`} onClick={() => setTask('NÂNG')}>
+                  ⬆️ NÂNG
+                </div>
+                <div className={`radio-btn flex-1 ${task === 'HẠ' ? 'selected-ha' : ''}`} onClick={() => setTask('HẠ')}>
+                  ⬇️ HẠ
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="form-label">⚖️ Trọng tải hàng (tấn)</label>
+              <input className="form-input" type="number" placeholder="VD: 12.5" min="0" step="0.5" value={weight} onChange={e => setWeight(e.target.value)} style={{fontSize:'1.15rem', fontWeight:700}} />
+            </div>
+
+            <div className="flex items-center gap-4 bg-blue-50 rounded-xl p-4 border-2 border-blue-200 cursor-pointer" onClick={() => setWithLabor(!withLabor)}>
+              <input type="checkbox" className="checkbox-big" checked={withLabor} onChange={() => setWithLabor(!withLabor)} onClick={e => e.stopPropagation()} />
+              <div>
+                <p className="font-bold text-gray-800 text-base">Có bao gồm đổ công không?</p>
+                <p className="text-sm text-gray-500">Tích nếu công việc này có thêm phí đổ công</p>
+              </div>
+            </div>
+
+            <button className="btn-massive btn-blue w-full" onClick={handleStart}>
+              ▶️ BẮT ĐẦU CÔNG VIỆC
+            </button>
+          </div>
+        </div>
+
+        {/* Running count badge */}
+        {runningOrders.length > 0 && (
+          <div className="alert-banner alert-yellow">
+            <span className="timer-running">⏱️</span>
+            Có <strong>{runningOrders.length}</strong> lệnh đang thực hiện
+          </div>
+        )}
+
+        {toast && (
+          <div className={`alert-banner alert-${toast.type}`}>
+            {toast.msg}
+          </div>
+        )}
+      </div>
+
+      {/* RIGHT: ACTIVE + ALL ORDERS */}
+      <div className="flex-1 flex flex-col gap-4">
+        {/* Running orders */}
+        {runningOrders.length > 0 && (
+          <div className="card p-5">
+            <h3 className="text-lg font-extrabold text-gray-900 mb-4">⏱️ Lệnh đang thực hiện ({runningOrders.length})</h3>
+            <div className="flex flex-col gap-3">
+              {runningOrders.map(o => (
+                <div key={o.id} className="flex items-center gap-4 bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-black text-blue-700 text-lg">{o.id}</span>
+                      <span className={`badge-${o.task === 'NÂNG' ? 'blue' : 'red'}`}>{o.task === 'NÂNG' ? '⬆️' : '⬇️'} {o.task}</span>
+                      {o.withLabor && <span className="badge-yellow">💰 Có đổ công</span>}
+                    </div>
+                    <p className="text-sm text-gray-700 font-semibold">{o.company}</p>
+                    <p className="text-sm text-gray-500">⚖️ {o.weight} tấn &nbsp;|&nbsp; ▶️ Bắt đầu: {o.startTime}</p>
+                  </div>
+                  <button className="btn-massive btn-orange" style={{minWidth:160, minHeight:56}} onClick={() => handleComplete(o.id)}>
+                    ⏹️ HOÀN THÀNH
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* All orders table */}
+        <div className="card flex-1 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+            <h3 className="text-lg font-extrabold text-gray-900">📋 Tất cả Lệnh Nâng Hạ hôm nay</h3>
+            <span className="text-sm font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">{orders.length} lệnh</span>
+          </div>
+          <div className="overflow-auto flex-1">
+            <table className="w-full">
+              <thead>
+                <tr className="table-header">
+                  <th className="px-4 py-3 text-left">Mã Lệnh</th>
+                  <th className="px-4 py-3 text-left">Đơn vị</th>
+                  <th className="px-4 py-3 text-left">Tác vụ</th>
+                  <th className="px-4 py-3 text-left">Trọng tải</th>
+                  <th className="px-4 py-3 text-left">Đổ công</th>
+                  <th className="px-4 py-3 text-left">Bắt đầu</th>
+                  <th className="px-4 py-3 text-left">Kết thúc</th>
+                  <th className="px-4 py-3 text-left">T.Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map(o => (
+                  <tr key={o.id} className="table-row">
+                    <td className="px-4 py-3 font-bold text-blue-700">{o.id}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700 max-w-[160px]"><div className="truncate">{o.company}</div></td>
+                    <td className="px-4 py-3">
+                      <span className={`badge-${o.task === 'NÂNG' ? 'blue' : 'red'}`}>{o.task === 'NÂNG' ? '⬆️ NÂNG' : '⬇️ HẠ'}</span>
+                    </td>
+                    <td className="px-4 py-3 font-semibold">{o.weight} tấn</td>
+                    <td className="px-4 py-3">{o.withLabor ? '✅ Có' : '—'}</td>
+                    <td className="px-4 py-3 font-mono text-sm">{o.startTime}</td>
+                    <td className="px-4 py-3 font-mono text-sm">{o.endTime || '—'}</td>
+                    <td className="px-4 py-3">
+                      {o.status === 'done'
+                        ? <span className="badge-green">✅ Xong</span>
+                        : <span className="badge-blue timer-running">⏳ Đang chạy</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════
+const TABS = [
+  { id: 'maintenance', icon: '🔧', label: 'Bảo dưỡng & Xuất vật tư', short: 'Bảo dưỡng' },
+  { id: 'gate', icon: '🏢', label: 'Kiểm soát Cổng (Quota)', short: 'Kiểm soát Cổng' },
+  { id: 'lift', icon: '🏗️', label: 'Lệnh Nâng Hạ Hàng', short: 'Nâng Hạ' },
+];
+
+function App() {
+  const [activeTab, setActiveTab] = useState('maintenance');
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-gray-100" style={{fontFamily:"'Inter', sans-serif"}}>
+      {/* ─── SIDEBAR ─── */}
+      <aside className="flex-none w-[220px] flex flex-col" style={{background:'#0f1f3d'}}>
+        {/* Logo */}
+        <div className="px-5 py-5 border-b" style={{borderColor:'rgba(255,255,255,0.1)'}}>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-blue-500 flex items-center justify-center font-black text-white text-lg">S</div>
+            <div>
+              <p className="font-black text-white text-lg leading-none">Sacomvina</p>
+              <p className="text-xs text-blue-300 font-semibold">Vận hành Bãi</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Nav */}
+        <nav className="flex-1 px-3 py-4 flex flex-col gap-1">
+          <p className="text-xs font-bold uppercase tracking-widest px-2 mb-2" style={{color:'rgba(255,255,255,0.35)'}}>Chức năng</p>
+          {TABS.map(tab => (
+            <button key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`sidebar-item w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl ${activeTab === tab.id ? 'active' : ''}`}
+              style={{color: activeTab === tab.id ? 'white' : 'rgba(255,255,255,0.65)', borderLeft: activeTab === tab.id ? '4px solid #3b82f6' : '4px solid transparent'}}>
+              <span className="text-xl">{tab.icon}</span>
+              <span className="text-sm font-semibold leading-tight">{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Footer */}
+        <div className="p-4 border-t" style={{borderColor:'rgba(255,255,255,0.1)'}}>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-sm">BV</div>
+            <div>
+              <p className="text-sm font-semibold text-white">Bảo Vệ Ca</p>
+              <p className="text-xs text-blue-300">Đang trực</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* ─── MAIN CONTENT ─── */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        {/* Top bar */}
+        <header className="flex-none bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between shadow-sm">
+          <div>
+            <h1 className="text-xl font-extrabold text-gray-900">
+              {TABS.find(t => t.id === activeTab)?.icon} {TABS.find(t => t.id === activeTab)?.label}
+            </h1>
+            <p className="text-sm text-gray-500 font-semibold">Sacomvina Logistics — {today()}</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="bg-green-100 text-green-800 font-bold px-4 py-2 rounded-full text-sm">
+              🟢 Hệ thống đang hoạt động
+            </div>
+          </div>
+        </header>
+
+        {/* Tab content */}
+        <div className="flex-1 overflow-auto p-6">
+          {activeTab === 'maintenance' && <MaintenanceTab />}
+          {activeTab === 'gate' && <GateTab />}
+          {activeTab === 'lift' && <LiftTab />}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
